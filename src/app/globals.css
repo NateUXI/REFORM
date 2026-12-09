@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+/* REFORM design tokens (Tailwind v4, CSS-first).
+   Each token becomes a utility: bg-reform-blue, text-display, rounded-card, tracking-heading... */
+@theme {
+  /* Color */
+  --color-reform-blue: #33a1d0;
+  --color-reform-green: #33a470;
+  --color-reform-black: #030506;
+  --color-reform-dark: #161616;
+  --color-reform-white: #ffffff;
+  --color-reform-border: #202020;
+  --color-reform-canvas: #0a0a0a; /* page background in Figma */
+
+  /* Type: Inter Black (900) for display, Inter Semi-Bold (600) for body */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --text-display: clamp(2.5rem, 1rem + 8vw, 5.5rem);
+  --text-display--line-height: 0.75;
+  --text-headline: clamp(2.25rem, 0.5rem + 7vw, 4.5rem);
+  --text-headline--line-height: 0.85;
+  --text-title: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --text-title--line-height: 1;
+  --text-body: clamp(1.125rem, 0.9rem + 1.1vw, 1.5rem);
+  --text-body--line-height: 1.28;
+  --text-label: 0.75rem;
+  --tracking-heading: -0.02em;
+
+  /* Radius */
+  --radius-card: 2.5rem;
+  --radius-tile: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Brand gradient endpoints (consumed by the utilities below) */
+  --gradient-from: var(--color-reform-blue);
+  --gradient-to: var(--color-reform-green);
+}
+
+@layer base {
+  html { background: var(--color-reform-canvas); overflow-x: clip; color-scheme: dark; }
+  body { font-weight: 600; color: var(--color-reform-white); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-reform-blue); outline-offset: 3px; }
+}
+
+/* Gradient surfaces. Direction is set per use via --gradient-angle. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(var(--gradient-angle, 90deg), var(--gradient-from), var(--gradient-to));
+}
+@utility text-brand-gradient {
+  background-image: linear-gradient(var(--gradient-angle, 90deg), var(--gradient-from), var(--gradient-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility border-brand-gradient {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--color-reform-black), var(--color-reform-black)) padding-box,
+    linear-gradient(var(--gradient-angle, 90deg), var(--gradient-from), var(--gradient-to)) border-box;
+}
+@utility surface-panel {
+  background-image: linear-gradient(135deg, var(--color-reform-dark), var(--color-reform-black));
+  border: 1px solid var(--color-reform-border);
+}
+
+.menu-interactive {
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow 200ms ease, scale 200ms ease;
+}
+@media (hover: hover) {
+  .menu-interactive:hover { box-shadow: inset 0 0 0 2px var(--color-reform-blue); }
+}
+.menu-toggle:active { scale: 0.95; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-option { animation: menu-option-enter 400ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .download-tile { animation: download-tile-enter 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(200ms + var(--i, 0) * 180ms); }
+
+  .hero-art {
+    translate: 0 var(--hero-scroll-offset, 0px);
+    animation: hero-art-enter 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-art-2 { animation-delay: 150ms; }
+  .hero-art-3 { animation-delay: 300ms; }
+  .hero-art-4 { animation-delay: 450ms; }
+
+  .three-d-art { translate: 0 var(--three-d-scroll-offset, 0px); }
+  .three-d-art-group[data-entrance="pending"] .three-d-art { opacity: 0; }
+  .three-d-art-group[data-entrance="entered"] .three-d-art {
+    animation: three-d-art-enter 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .three-d-art-group[data-entrance="entered"] .three-d-mask { animation-delay: 150ms; }
+
+  .anywhere-art-group[data-entrance="pending"] .anywhere-cloud { opacity: 0; }
+  .anywhere-art-group[data-entrance="entered"] .anywhere-cloud {
+    animation: three-d-art-enter 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes download-tile-enter {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes menu-option-enter {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-art-enter {
+  from { opacity: 0; transform: translateX(56px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes three-d-art-enter {
+  from { opacity: 0; transform: translateX(-56px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------------------------------------------------------------
+   Desktop stage: at lg+ the page is the Figma 1920px frame.
+   1 design px = var(--u), capped at 1920 so it never grows past the mock.
+   Elements place themselves with --x/--y/--w/--h/--fs (design px).
+   Below lg these classes do nothing and normal flow layout applies.
+---------------------------------------------------------------- */
+:root { --u: calc(min(100vw, 1920px) / 1920); }
+@media (min-width: 64rem) {
+  .stage { position: relative; height: calc(var(--sh) * var(--u)); }
+  .desk { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+          width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+  .desk-fixed { position: fixed; left: calc(50% - var(--w) * var(--u) / 2); }
+  .desk-fs { font-size: calc(var(--fs) * var(--u)); }
+  .btn-outline { border-width: calc(var(--bw, 4) * var(--u)); }
+}
+.btn-outline { border: 3px solid var(--color-reform-blue); background: #070808; }
+.dots {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.16) 0 1px, transparent 1.6px);
+  background-size: max(calc(30 * var(--u)), 16px) max(calc(30 * var(--u)), 16px);
+}
